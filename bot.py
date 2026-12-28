@@ -54,6 +54,9 @@ RACE_END = datetime(2027, 1, 4, 21, 54, tzinfo=timezone.utc)
 FLATTEN_AT = datetime(2027, 1, 4, 21, 0, tzinfo=timezone.utc)
 FILL_PUSH_FROM = datetime(2027, 1, 2, 0, 0, tzinfo=timezone.utc)
 UA = "vesper-trend-desk/1.0"
+# Venue quantity increments: BTC steps of 0.00001, ETH of 0.0001;
+# SOL is rounded coarser than any plausible step.
+QTY_DECIMALS = {"BTC": 5, "ETH": 4, "SOL": 2}
 
 
 def log(msg: str) -> None:
@@ -176,7 +179,7 @@ class Desk:
         self.state["fills_seen"] = max(self.state.get("fills_seen", 0), fills)
 
     def place(self, coin: str, delta_usd: float, price: float) -> None:
-        qty = abs(delta_usd) / price
+        qty = round(abs(delta_usd) / price, QTY_DECIMALS[coin])
         if qty <= 0:
             return
         self.state["counter"] += 1
